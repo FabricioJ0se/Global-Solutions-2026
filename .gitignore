@@ -1,0 +1,37 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# IDE
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+*.class
+
+# Logs
+*.log
+logs/
+
+# Spring Boot
+application-prod.properties
+application-local.properties
+
+# Credenciais (NUNCA versionar)
+.env
+*.p12
+*.jks
+*.pem
+
+# Docker volumes locais
+oracle_data/
+rabbitmq_data/
+
+# OS
+.DS_Store
+Thumbs.db
+# Firebase credentials (NUNCA commitar!)
+firebase-service-account.json
