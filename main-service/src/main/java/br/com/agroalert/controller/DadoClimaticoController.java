@@ -2,6 +2,7 @@ package br.com.agroalert.controller;
 
 import br.com.agroalert.dto.ApiResponse;
 import br.com.agroalert.dto.DadoClimaticoDTO;
+import br.com.agroalert.service.ColetaClimaticaService;
 import br.com.agroalert.service.DadoClimaticoService;
 import br.com.agroalert.service.SpringAiService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,6 +28,7 @@ public class DadoClimaticoController {
 
     private final DadoClimaticoService dadoClimaticoService;
     private final SpringAiService springAiService;
+    private final ColetaClimaticaService coletaClimaticaService;
 
     @GetMapping("/propriedade/{propriedadeId}")
     @Operation(summary = "Listar dados climáticos de uma propriedade (paginado)")
@@ -47,7 +49,7 @@ public class DadoClimaticoController {
 
     @PostMapping("/propriedade/{propriedadeId}")
     @Operation(summary = "Registrar novo dado climático",
-               description = "Ao registrar, avalia automaticamente regras e gera alertas se necessário")
+            description = "Ao registrar, avalia automaticamente regras e gera alertas se necessário")
     public ResponseEntity<ApiResponse<DadoClimaticoDTO>> registrar(
             @PathVariable Long propriedadeId,
             @Valid @RequestBody DadoClimaticoDTO dto) {
@@ -56,9 +58,19 @@ public class DadoClimaticoController {
                 .body(ApiResponse.ok("Dado climático registrado com sucesso", criado));
     }
 
+    @PostMapping("/propriedade/{propriedadeId}/coletar")
+    @Operation(summary = "Coletar clima real (NASA POWER) para a propriedade",
+            description = "Busca o clima pela coordenada (lat/lon) da propriedade na NASA POWER, "
+                    + "registra o dado e avalia as regras automaticamente (gerando alertas se necessário)")
+    public ResponseEntity<ApiResponse<DadoClimaticoDTO>> coletarDaNasa(@PathVariable Long propriedadeId) {
+        DadoClimaticoDTO dto = addLinks(coletaClimaticaService.coletarParaPropriedade(propriedadeId), propriedadeId);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok("Clima coletado da NASA POWER e regras avaliadas", dto));
+    }
+
     @PostMapping("/propriedade/{propriedadeId}/analisar-ia")
     @Operation(summary = "Analisar dados climáticos com Spring AI",
-               description = "Usa IA (GPT) para analisar os dados climáticos e sugerir ações ao agricultor")
+            description = "Usa IA (GPT) para analisar os dados climáticos e sugerir ações ao agricultor")
     public ResponseEntity<ApiResponse<String>> analisarComIA(
             @PathVariable Long propriedadeId,
             @RequestParam(defaultValue = "genérica") String cultura,

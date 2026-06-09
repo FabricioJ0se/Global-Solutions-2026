@@ -75,27 +75,6 @@ public class SpringAiService {
      * Combina contexto externo (previsão do INPE, obtida via Feign) com dados locais e a base
      * de conhecimento para uma análise integrada.
      */
-    public String analisarComContextoExterno(String dadosInpe, String dadosLocais, String cultura) {
-        String prompt = """
-                Você é um especialista em agrometeorologia. Combine as informações abaixo:
-
-                ## Dados do INPE (previsão regional):
-                %s
-
-                ## Dados locais da propriedade:
-                %s
-
-                ## Cultura plantada: %s
-
-                Forneça:
-                1. Uma síntese das condições climáticas
-                2. Riscos identificados para a cultura
-                3. Recomendações para os próximos 7 dias
-                4. Alertas que devem ser emitidos (se houver)
-                """.formatted(dadosInpe, dadosLocais, cultura);
-
-        return chamar(prompt, "Análise integrada indisponível no momento.");
-    }
 
     private String chamar(String userPrompt, String fallback) {
         try {

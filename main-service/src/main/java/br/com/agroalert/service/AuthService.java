@@ -7,9 +7,6 @@ import br.com.agroalert.model.HistoricoAcesso;
 import br.com.agroalert.repository.AgricultorRepository;
 import br.com.agroalert.repository.HistoricoAcessoRepository;
 import br.com.agroalert.security.JwtUtil;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseAuthException;
-import com.google.firebase.auth.FirebaseToken;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -66,61 +63,6 @@ public class AuthService {
         registrarHistorico(agricultor, "LOGIN");
         log.info("Login realizado: {}", request.getEmail());
 
-        return buildTokenResponse(token, agricultor);
-    }
-
-    @Transactional
-    public TokenResponse loginComFirebase(FirebaseLoginRequest request) {
-        FirebaseToken decodedToken;
-        try {
-            decodedToken = FirebaseAuth.getInstance().verifyIdToken(request.getIdToken());
-        } catch (FirebaseAuthException e) {
-            throw new BusinessException("Token Firebase inválido ou expirado: " + e.getMessage());
-        }
-
-        String firebaseUid = decodedToken.getUid();
-        String email = decodedToken.getEmail();
-        String nomeFirebase = decodedToken.getName();
-
-        Agricultor agricultor = agricultorRepository.findByFirebaseUid(firebaseUid)
-                .or(() -> agricultorRepository.findByEmail(email))
-                .orElse(null);
-
-        if (agricultor == null) {
-            String nome = request.getNome() != null ? request.getNome()
-                    : (nomeFirebase != null ? nomeFirebase : email);
-
-            agricultor = Agricultor.builder()
-                    .nome(nome)
-                    .email(email)
-                    .senha(passwordEncoder.encode(java.util.UUID.randomUUID().toString()))
-                    .telefone(request.getTelefone())
-                    .pushToken(request.getPushToken())
-                    .firebaseUid(firebaseUid)
-                    .build();
-
-            agricultorRepository.save(agricultor);
-            log.info("Auto-registro via Firebase para: {} (uid={})", email, firebaseUid);
-            registrarHistorico(agricultor, "REGISTRO_FIREBASE");
-
-        } else {
-            boolean atualizado = false;
-            if (agricultor.getFirebaseUid() == null) {
-                agricultor.setFirebaseUid(firebaseUid);
-                atualizado = true;
-            }
-            if (request.getPushToken() != null && !request.getPushToken().equals(agricultor.getPushToken())) {
-                agricultor.setPushToken(request.getPushToken());
-                atualizado = true;
-            }
-            if (atualizado) {
-                agricultorRepository.save(agricultor);
-            }
-            registrarHistorico(agricultor, "LOGIN_FIREBASE");
-            log.info("Login Firebase realizado: {} (uid={})", email, firebaseUid);
-        }
-
-        String token = jwtUtil.generateToken(agricultor);
         return buildTokenResponse(token, agricultor);
     }
 

@@ -33,23 +33,4 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Agricultor cadastrado com sucesso", token));
     }
-
-    @PostMapping("/firebase")
-    @Operation(
-        summary = "Autenticar ou registrar via Firebase",
-        description = """
-            Valida o Firebase ID Token obtido pelo cliente (SDK Firebase).
-            Se o agricultor ainda não existir, é criado automaticamente (auto-registro).
-            Retorna um JWT próprio da aplicação para uso nas demais chamadas.
-            
-            Header alternativo para chamadas subsequentes:
-              Authorization: Firebase <idToken>  → autenticação direta pelo token Firebase
-              Authorization: Bearer <jwtToken>   → autenticação pelo JWT da aplicação
-            """
-    )
-    public ResponseEntity<ApiResponse<TokenResponse>> loginFirebase(
-            @Valid @RequestBody FirebaseLoginRequest request) {
-        TokenResponse token = authService.loginComFirebase(request);
-        return ResponseEntity.ok(ApiResponse.ok("Autenticação Firebase realizada com sucesso", token));
-    }
 }

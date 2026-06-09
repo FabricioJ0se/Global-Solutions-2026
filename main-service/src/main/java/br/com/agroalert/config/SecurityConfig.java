@@ -1,6 +1,5 @@
 package br.com.agroalert.config;
 
-import br.com.agroalert.security.FirebaseAuthenticationFilter;
 import br.com.agroalert.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,7 +34,6 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
-    private final FirebaseAuthenticationFilter firebaseAuthFilter;
     private final UserDetailsService userDetailsService;
 
     @Value("${cors.allowed-origins}")
@@ -67,9 +65,7 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
                 // Firebase filter roda antes do JWT — aceita header "Authorization: Firebase <token>"
-                .addFilterBefore(firebaseAuthFilter, UsernamePasswordAuthenticationFilter.class)
-                // JWT filter roda em seguida — aceita header "Authorization: Bearer <token>"
-                .addFilterBefore(jwtAuthFilter, FirebaseAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
